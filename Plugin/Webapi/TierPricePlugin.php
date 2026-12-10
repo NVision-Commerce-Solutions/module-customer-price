@@ -11,6 +11,7 @@ use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\Product\Type;
 use Magento\Catalog\Pricing\Price\TierPrice;
 use Magento\Customer\Model\SessionFactory;
+use Magento\Framework\Pricing\Amount\AmountFactory;
 use Magento\Framework\Pricing\Amount\Base;
 use Magento\Framework\Pricing\Adjustment\CalculatorInterface;
 use Magento\Tax\Helper\Data;
@@ -23,7 +24,8 @@ class TierPricePlugin
         private readonly GetTierPricesPerUom $getTierPricesPerUom,
         private readonly Config $config,
         private readonly CalculatorInterface $calculator,
-        private readonly Data $taxHelper
+        private readonly Data $taxHelper,
+        private readonly AmountFactory $amountFactory
     ) {}
 
     public function afterGetTierPriceList(TierPrice $subject, $result)
@@ -43,10 +45,21 @@ class TierPricePlugin
         $priceData = $this->getProductPriceData->execute($product->getId(), $customerId);
         $tierPrices = $priceData['tierPrices'] ?? [];
         $displayInclTax = $this->taxHelper->displayPriceIncludingTax();
+        $basePrice = $priceData->getPrice() > 0 ? (float) $priceData->getPrice() : (float) $product->getPrice();
+        if ($this->config->useSpecialPrice() && $priceData->getSpecialPrice() > 0) {
+            $basePrice = min($basePrice, (float) $priceData->getSpecialPrice());
+        }
+
+        $baseAmount = $displayInclTax ?
+            $this->amountFactory->create($basePrice) : $this->calculator->getAmount($basePrice, $product);
 
         foreach ($tierPrices as $tierPrice) {
             $price = $displayInclTax ?
                 new Base($tierPrice['price']) : $this->calculator->getAmount($tierPrice['price'], $product);
+            if ($price->getValue() >= $baseAmount->getValue()) {
+                continue;
+            }
+
             $tierPriceData = [
                 'price_id' => ++$priceId,
                 'website_id' => '0',
