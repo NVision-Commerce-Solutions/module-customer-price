@@ -11,6 +11,8 @@ use Magento\Framework\Controller\Result\Redirect;
 
 class FlushCustomer extends Action
 {
+    public const ADMIN_RESOURCE = 'Commerce365_CustomerPrice::cache_flush';
+
     public function __construct(
         private readonly CleanCacheCustomer $cleanCache,
         Context $context

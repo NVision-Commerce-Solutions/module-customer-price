@@ -12,6 +12,8 @@ use Magento\Framework\Exception\LocalizedException;
 
 class Flush extends Action
 {
+    public const ADMIN_RESOURCE = 'Commerce365_CustomerPrice::cache_flush';
+
     public function __construct(
         private readonly CleanCache $cleanCache,
         Context $context

@@ -33,7 +33,11 @@ define([
                 return;
             }
 
-            this.makePriceCall(payload).catch(error => {error.message});
+            // The endpoint accepts at most 100 products per request
+            payload = [...new Set(payload)];
+            for (let i = 0; i < payload.length; i += 100) {
+                this.makePriceCall(payload.slice(i, i + 100)).catch(error => {error.message});
+            }
         },
 
         makePriceCall: async function (payload) {

@@ -23,8 +23,7 @@ class GetCustomerPrices implements GetCustomerPricesInterface
         $post = $this->postFactory->create($this->currentStore->getId());
 
         $priceData = $post->execute($this->getMethod(), [
-            'json' => $this->getJson($customerId, $productIds),
-            'allow_redirects'=> ['strict' => true]
+            'json' => $this->getJson($customerId, $productIds)
         ]);
 
         return !empty($priceData['priceLists']) ? $priceData['priceLists'] : [];
