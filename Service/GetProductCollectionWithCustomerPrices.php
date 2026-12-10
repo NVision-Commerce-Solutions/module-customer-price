@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Commerce365\CustomerPrice\Service;
 
+use Magento\Catalog\Model\Product\Attribute\Source\Status;
 use Magento\Catalog\Model\ResourceModel\Product\Collection;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 
@@ -27,7 +28,8 @@ class GetProductCollectionWithCustomerPrices
         $productCollection->addStoreFilter($storeId)
             ->addMinimalPrice()
             ->addFinalPrice()
-            ->addAttributeToFilter('entity_id', ['in' => $productInfo]);
+            ->addAttributeToFilter('entity_id', ['in' => $productInfo])
+            ->addAttributeToFilter('status', Status::STATUS_ENABLED);
 
         if (!$customerId) {
             return $productCollection;

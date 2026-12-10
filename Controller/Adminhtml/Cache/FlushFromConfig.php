@@ -11,6 +11,8 @@ use Magento\Framework\Controller\ResultFactory;
 
 class FlushFromConfig extends Action
 {
+    public const ADMIN_RESOURCE = 'Commerce365_CustomerPrice::cache_flush';
+
     /**
      * @param CleanCache $cleanCache
      * @param Context $context
